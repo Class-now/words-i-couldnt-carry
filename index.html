@@ -7,7 +7,7 @@
 <meta name="description" content="An interactive digital narrative about translating a grandmother's last letter, one untranslatable Japanese word at a time.">
 <meta property="og:title" content="Words I Couldn't Carry">
 <meta property="og:description" content="Translate a grandmother's last letter, one untranslatable word at a time.">
-<meta property="og:image" content="cover.png">
+<meta property="og:image" content="https://class-now.github.io/words-i-couldnt-carry/cover.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+JP:wght@400;600&display=swap" rel="stylesheet">
@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dict{cursor:help;border-bottom:1px dotted var(--faint)}
 .memory p{text-indent:1.4em} .memory p:first-child{text-indent:0}
 aside{position:sticky;top:24px;align-self:start}
-@media (max-width:860px){aside{position:static}}
+@media (max-width:860px){aside{position:static} body.copied aside{display:none}}
 .draft{background:var(--panel);border:1px solid var(--line);padding:20px 22px;box-shadow:0 2px 12px var(--shadow);font-size:.88em;line-height:1.55;transform:rotate(-.4deg)}
 .draft h3{margin:0 0 .6em;font-weight:400;font-style:italic;color:var(--faint);font-size:.95em;display:flex;justify-content:space-between;gap:8px}
 .draft h3 button{background:none;border:none;color:var(--accent);font-style:italic;font-size:.95em;padding:0}
@@ -84,12 +84,22 @@ input[type=text]:focus{outline:none;border-color:var(--accent)}
 .legend span{margin-right:10px}
 .final-word{font-size:2.6em;margin:.4em 0 .1em;letter-spacing:.06em}
 .hide{display:none}
+.slot:focus-visible{outline:1px dotted var(--accent);outline-offset:2px}
+.airmail{margin:1.6em 0;padding:22px 24px 18px;background:var(--panel);box-shadow:0 2px 14px var(--shadow);transform:rotate(.5deg);font-style:italic;font-size:.92em;line-height:1.7;
+  border:7px solid var(--line);border-image:repeating-linear-gradient(135deg,var(--accent) 0 12px,var(--panel) 12px 19px,var(--literal) 19px 31px,var(--panel) 31px 38px) 7}
+.airmail p{margin:0 0 .55em}
+.airmail .ln{opacity:0;animation:ink .9s ease forwards}
+@keyframes ink{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
+.airmail .sig{text-align:right;margin-top:.8em}
+.airmail .par{font-style:normal;font-size:.72em;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:.9em}
+.soundhint{font-size:.8em;color:var(--faint);font-style:italic;margin-top:1.6em}
+@media (prefers-reduced-motion: reduce){.scene,.airmail .ln{animation:none;opacity:1}}
 </style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <main>
-  <div class="top"><button id="themeBtn" type="button">light / dark</button><button id="restartBtn" type="button">begin again</button></div>
+  <div class="top"><button id="soundBtn" type="button" aria-pressed="false">sound: off</button><button id="themeBtn" type="button">light / dark</button><button id="restartBtn" type="button">begin again</button></div>
   <section id="stage" aria-live="polite"></section>
   <aside id="side" class="hide" aria-label="Your translation in progress">
     <div class="draft">
@@ -122,7 +132,7 @@ document.getElementById("themeBtn").onclick=function(){
 /* ---------- the letter ---------- */
 var JP=[
  "マーガレットへ",
- "金沢はもう雪です。兼六園の雪吊りを見ると、あなたが初めて来た冬を思い出して、{0}。",
+ "金沢はもう雪です。兼六園の雪吊りを見ると、あなたが初めて来た冬を思い出して、{0}なります。",
  "あの夏、二人で歩いた坂道の{1}を、覚えていますか。",
  "私はもう英語で手紙が書けません。孫に頼みます。{2}けれど、仕方ありません。",
  "五十年、あなたに{3}きました。",
@@ -137,16 +147,16 @@ var EN=[
  "I cannot write letters in English any more. I am asking my grandchild. {2}, but it cannot be helped.",
  "For fifty years I have {3}.",
  "{4}",
- "From now on, please {5} my grandchild.",
+ "As always, please {5} my grandchild.",
  "Yoshie"
 ];
-var JPWORD=["懐かしい","木漏れ日","もったいない","甘えて","いってきます","よろしく"];
+var JPWORD=["懐かしく","木漏れ日","もったいない","甘えて","いってきます","よろしく"];
 
 /* ---------- the six words ---------- */
 var WORDS=[
 {
  jp:"懐かしい", ro:"natsukashii",
- ctx:"…あなたが初めて来た冬を思い出して、<b>懐かしい</b>。",
+ ctx:"…あなたが初めて来た冬を思い出して、<b>懐かしく</b>なります。",
  gloss:"Dictionary: <i>nostalgic; dear; beloved; longed-for.</i> In the margin, in my own pencil from first year: <i>not sad.</i>",
  intro:[
   "Grandma's letter arrived at my flat in Shibuya folded into thirds, the way she folded everything: furoshiki, receipts, my school reports. It was not addressed to me. On the outside she had written, in English capitals that leaned like tired fences, <i>FOR MARGARET. PLEASE.</i>",
@@ -173,7 +183,7 @@ var WORDS=[
  ],
  opts:[
   {k:"literal", en:"the sunlight through the trees", label:"the sunlight through the trees", note:"plain, a little flat",
-   mem:["<i>The sunlight through the trees.</i> Seven syllables where she used four. Nobody frames it. Good.","I walked that slope once with her, when I was nine and she was already slow. The light came through the zelkova leaves in coins and she kept stepping on them as if they were stepping stones. She said nothing about it. I only learned the word <i>komorebi</i> from the internet, years later, and felt strangely robbed."]},
+   mem:["<i>The sunlight through the trees.</i> Six syllables where she used four. Nobody frames it. Good.","I walked that slope once with her, when I was nine and she was already slow. The light came through the zelkova leaves in coins and she kept stepping on them as if they were stepping stones. She said nothing about it. I only learned the word <i>komorebi</i> from the internet, years later, and felt strangely robbed."]},
   {k:"bend", en:"the light the leaves let fall", label:"the light the leaves let fall", note:"make it sound like a poem",
    mem:["<i>The light the leaves let fall.</i> I like it too much, which is how I know it is mine and not hers.","I walked that slope once with her, when I was nine and she was already slow. The light came through the zelkova leaves in coins and she stepped on them as if they were stepping stones. If she had had a poem she would have said it then. She didn't. She said, <i>Watch your feet.</i>"]},
   {k:"kept", en:"the <i>komorebi</i>", label:"komorebi", note:"the word Margaret may already own",
@@ -208,11 +218,11 @@ var WORDS=[
  ],
  opts:[
   {k:"literal", en:"depended on you", label:"depended on you", note:"accurate, and a little cold",
-   mem:["<i>Depended on you.</i> It sounds like a bank.","Then I remember the parcels. Every December a box from Cornwall: shortbread, a calendar with sheep on it, once a hand-knitted scarf in a colour nobody in Kanazawa would wear, which Grandma wore every day of every winter until it was more darn than scarf. She depended on that box the way you depend on the seasons. Maybe the bank is not so wrong."]},
+   mem:["<i>Depended on you.</i> It sounds like a bank.","Then I remember the parcels. Every December a box from Cornwall: a tin of Cornish fairings, a calendar with sheep on it, once a hand-knitted scarf in a colour nobody in Kanazawa would wear, which Grandma wore every day of every winter until it was more darn than scarf. She depended on that box the way you depend on the seasons. Maybe the bank is not so wrong."]},
   {k:"bend", en:"leaned on your kindness the way a child leans on a door she knows will open", label:"leaned on your kindness the way a child leans on a door she knows will open", note:"an image instead of a definition",
-   mem:["<i>Like a child leans on a door she knows will open.</i> I picture Grandma at six, in the shop, and I picture Margaret's front door, which I have only seen in photographs: blue, with a brass dolphin knocker.","Every December a box came from Cornwall: shortbread, a calendar with sheep on it, once a hand-knitted scarf in a colour nobody in Kanazawa would wear. Grandma wore it every winter until it was more darn than scarf. She leaned. The door opened. Fifty times."]},
+   mem:["<i>Like a child leans on a door she knows will open.</i> I picture Grandma at six, in the shop, and I picture Margaret's front door, which I have only seen in photographs: blue, with a brass dolphin knocker.","Every December a box came from Cornwall: a tin of Cornish fairings, a calendar with sheep on it, once a hand-knitted scarf in a colour nobody in Kanazawa would wear. Grandma wore it every winter until it was more darn than scarf. She leaned. The door opened. Fifty times."]},
   {k:"kept", en:"leaned on you (<i>amaete</i>, as we say)", label:"amaete", note:"keep the word, add a crutch",
-   mem:["<i>Amaete, as we say.</i> I add the crutch, <i>as we say</i>, and hate it a little, and leave it.","Every December a box came from Cornwall: shortbread, a calendar with sheep, once a hand-knitted scarf in a colour nobody in Kanazawa would wear. Grandma wore it every winter until it was more darn than scarf. There is no English word for wearing a gift into rags out of love. There may not be a Japanese one either. We just did it."]}
+   mem:["<i>Amaete, as we say.</i> I add the crutch, <i>as we say</i>, and hate it a little, and leave it.","Every December a box came from Cornwall: a tin of Cornish fairings, a calendar with sheep, once a hand-knitted scarf in a colour nobody in Kanazawa would wear. Grandma wore it every winter until it was more darn than scarf. There is no English word for wearing a gift into rags out of love. There may not be a Japanese one either. We just did it."]}
  ]
 },
 {
@@ -241,14 +251,14 @@ var WORDS=[
  intro:[
   "The last word is about me.",
   "<i>Yoroshiku onegai shimasu.</i> You say it when you meet someone, when you start a job, when you ask a favour, when you end an email. It means <i>please be good to me</i>, or <i>please be good to this</i>, and it never says what <i>good</i> is. It leaves that to the other person.",
-  "Grandma has handed me to a woman I have never met, in a village I can't pronounce, with a word that does not say what she is asking for."
+  "Grandma has handed me to a woman I have never met, in a village I have only seen on a map, with a word that does not say what she is asking for."
  ],
  opts:[
   {k:"literal", en:"look after", label:"look after", note:"the plain request",
-   mem:["<i>Please look after my grandchild.</i> I am twenty. I live alone in Tokyo. I do not need looking after. I write it anyway."]},
+   mem:["<i>As always, please look after my grandchild.</i> As always: she wrote <i>korekara mo</i>, from now on as before, as if Margaret had been looking after me for years. I am twenty. I live alone in Tokyo. I do not need looking after. I write it anyway."]},
   {k:"bend", en:"be kind to", label:"be kind to", note:"what I hope it means",
-   mem:["<i>Please be kind to my grandchild.</i> It's smaller than what she asked. Or bigger. I can't tell from inside it."]},
-  {k:"kept", en:"<i>yoroshiku</i> (be good to)", label:"yoroshiku", note:"let Margaret decide what it asks",
+   mem:["<i>As always, please be kind to my grandchild.</i> It's smaller than what she asked. Or bigger. I can't tell from inside it."]},
+  {k:"kept", en:"be good to (<i>yoroshiku</i>)", label:"yoroshiku", note:"let Margaret decide what it asks",
    mem:["<i>Yoroshiku.</i> I leave it open, the way she did. Margaret can decide what it asks for. That was always the point of the word."]}
  ]
 }
@@ -261,7 +271,7 @@ var REPLIES={
   lines:[
    "Dear one,",
    "Thank you. Your English is far better than hers ever was, and I mean that as a compliment to you and not a criticism of her. I understood every word.",
-   "I hope you will forgive an old woman for asking something rude. Would you send me the Japanese as well? I can't read it, of course. But her English always came out crooked, and the crookedness was how I knew it was Yoshie. This letter is so straight. I'd like to hold the crooked one too, even if I can only look at the shapes.",
+   "I hope you will forgive an old woman for asking something rude. Would you send me the Japanese as well? I can't read it, of course. But her English always came out crooked, and the crookedness was how I knew it was Yoshie. Most of this letter is so straight. I'd like to hold the crooked one too, even if I can only look at the shapes.",
    "With love, and in some confusion,<br>Margaret"
   ]},
  bend:{
@@ -269,18 +279,46 @@ var REPLIES={
   lines:[
    "Dear one,",
    "I read it at the kitchen table and then I had to go and stand in the garden for a while.",
-   "It is the most beautiful letter she ever sent me. I think it is the most beautiful letter anyone ever sent me. I know perfectly well that some of it is yours. Yoshie never wrote a simile in her life; she wrote <i>The cherry is very good this year.</i> But you wrote it the way she felt it, and nobody else on earth could have done that, so I am choosing to believe it came from both of you.",
+   "It is the most beautiful letter she ever sent me. I know perfectly well that some of it is yours. Yoshie never wrote a simile in her life; she wrote <i>The cherry is very good this year.</i> But you wrote it the way she felt it, so I am choosing to believe it came from both of you.",
    "With love,<br>Margaret"
   ]},
  kept:{
   name:"The Letter With Holes In It",
   lines:[
    "Dear one,",
-   "You left her words in. Thank you.",
+   "You left her words in, where you could. Thank you.",
    "You didn't know this, but she taught them to me. One a year, more or less, at the bottom of her letters. <i>Natsukashii</i> was 1976, when I sent her a photograph of the shop. <i>Mottainai</i> was the year I threw away a perfectly good teapot. <i>Amaeru</i> I had to look up in three books. I have them all on a list on the fridge.",
    "So I read your translation and it sounded exactly like her: half in my language, half in hers, leaning on me to do the rest. Which I am glad to do. That was always the arrangement.",
    "With love,<br>Margaret"
+  ]},
+ mixed:{
+  name:"The Letter in Three Hands",
+  lines:[
+   "Dear one,",
+   "Some of this letter is hers, some of it is yours, and some of it you left exactly where she put it, like shoes at a door. I could tell which was which. I don't think you expected me to be able to.",
+   "The plain parts are you being careful. The beautiful parts are you missing her. The Japanese parts are the two of you agreeing that I am clever enough to manage the rest. I am not, always. I was very glad to be asked.",
+   "With love,<br>Margaret"
   ]}
+};
+var REPLY_ORDER=["literal","bend","kept","mixed"];
+
+/* Margaret answers the words you chose, not only the way you chose them */
+var ECHO={
+ 0:{
+  literal:"You wrote that the snow made her nostalgic. I suppose it did. In her English letters she always said the snow made her <i>remember fine</i>, which I have always liked better. You have put it back the way she meant it.",
+  bend:"<i>Warm as a hand.</i> I have read that line perhaps forty times. The day I slipped outside the shop it was her mother who picked me up off the ice, but it was Yoshie who held my hand all the way to the doctor's. She had no English at all then. She talked the entire way.",
+  kept:"I said it out loud in the kitchen, <i>natsukashii</i>, and the cat looked up. I said it the way she did, I think: as if something had come back and sat down."
+ },
+ 3:{
+  literal:"<i>Depended on you.</i> Darling, it was the other way round. Who do you think I wrote to, the winter my husband died? Twelve pages, and she answered every one.",
+  bend:"The door she knew would open. It is still blue. I have stopped locking it. That isn't a figure of speech; ask anyone in the village.",
+  kept:"<i>Amaete.</i> I asked her once, years ago, what it really meant. She wrote back, in that crooked English: <i>It is what you do when you read my letter.</i>"
+ }
+};
+var PS={
+ literal:"P.S. You wrote <i>goodbye</i>. I know what she really wrote. She said it at the end of every telephone call, every New Year, as if she were the one going out of the door: <i>ittekimasu</i>. She taught me what you say back. I’ve said it. Will you say it too?",
+ bend:"P.S. <i>I’m off now. I’ll be back.</i> That is <i>ittekimasu</i>, isn’t it? She said it at the end of every telephone call, as if she were the one going out of the door. She taught me what you say back. I’ve said it. Will you say it too?",
+ kept:"P.S. You left <i>ittekimasu</i> exactly as she wrote it. Thank you. She taught me what you say back. I’ve said it. Will you say it too?"
 };
 
 /* ---------- state ---------- */
@@ -300,7 +338,7 @@ function renderDraft(flash){
     var html=line.replace(/\{(\d)\}/g,function(_,n){
       n=+n; var p=state.pick[n];
       if(!p) return '<span class="slot empty" data-n="'+n+'">·····</span>';
-      return '<span class="slot '+p.k+(flash===n?' flash':'')+'" data-n="'+n+'">'+p.en+'</span>';
+      return '<span class="slot '+p.k+(flash===n?' flash':'')+'" data-n="'+n+'" tabindex="0">'+p.en+'</span>';
     });
     if(li===2||li===5) html=html.charAt(0).toUpperCase()+html.slice(1);
     en.appendChild(el("p",null,html));
@@ -325,22 +363,27 @@ document.getElementById("flipBtn").onclick=function(){
 
 /* tooltip over slots */
 var tip=document.getElementById("tip");
-function showTip(e){
-  var s=e.target.closest(".slot"); if(!s){tip.classList.remove("on");return}
+function tipFor(s,cx,cy){
   var n=+s.dataset.n, p=state.pick[n], w=WORDS[n];
   var lost=w.opts.filter(function(o){return !p||o.k!==p.k}).map(function(o){return "<i>"+o.label+"</i>"}).join(" / ");
   tip.innerHTML='<span class="jp">'+w.jp+'</span> · '+w.ro+'<br>'+(p?'You carried: <i>'+p.label+'</i><br>Left behind: '+lost:'Not yet translated.');
-  var x=Math.min(e.clientX+14,innerWidth-300), y=e.clientY+16;
+  var x=Math.max(8,Math.min(cx+14,innerWidth-296)), y=Math.min(cy+16,innerHeight-120);
   tip.style.left=x+"px"; tip.style.top=y+"px"; tip.classList.add("on");
+}
+function showTip(e){
+  var s=e.target.closest&&e.target.closest(".slot"); if(!s){tip.classList.remove("on");return}
+  tipFor(s,e.clientX,e.clientY);
 }
 side.addEventListener("mousemove",showTip);
 side.addEventListener("mouseleave",function(){tip.classList.remove("on")});
 side.addEventListener("click",showTip);
+side.addEventListener("focusin",function(e){var s=e.target.closest(".slot");if(!s)return;var r=s.getBoundingClientRect();tipFor(s,r.left,r.bottom)});
+side.addEventListener("focusout",function(){tip.classList.remove("on")});
 
 /* ---------- scenes ---------- */
 function title(){
   state={i:-1,pick:[null,null,null,null,null,null],showJp:false};
-  side.classList.add("hide"); clear();
+  side.classList.add("hide"); document.body.classList.remove("copied"); try{speechSynthesis.cancel()}catch(e){} clear();
   var s=el("div","scene");
   s.appendChild(el("p","jp",'<span style="color:var(--faint);letter-spacing:.3em">運べなかった言葉</span>'));
   s.appendChild(el("h1",null,"Words I Couldn't Carry"));
@@ -348,16 +391,20 @@ function title(){
   s.appendChild(paras([
    "My grandmother wrote to her English pen friend for fifty years. Her last letter was in Japanese, and she asked me to translate it.",
    "Six of its words do not go into English. For each one you will choose what to carry across, and what to leave behind. The letter on the right is your translation. It changes as you do.",
-   "There is no correct version. There are three replies."
+   "There is no correct version. There are four replies."
   ]));
   var b=el("button","next","Open the letter"); b.type="button"; b.onclick=function(){side.classList.remove("hide");renderDraft();word(0)};
   s.appendChild(b);
-  var seen=load("wicc-endings",{});
-  var en=el("div","endings");
-  Object.keys(REPLIES).forEach(function(k){en.appendChild(el("span",seen[k]?"got":"",(seen[k]?"✦ ":"○ ")+REPLIES[k].name))});
-  s.appendChild(en);
+  s.appendChild(el("p","soundhint","About twenty minutes. Best read slowly, with sound on (top right)."));
+  s.appendChild(endingsList(""));
   stage.appendChild(s);
   snowOn(true);
+}
+function endingsList(prefix){
+  var seen=load("wicc-endings",{});
+  var en=el("div","endings",prefix);
+  REPLY_ORDER.forEach(function(k){en.appendChild(el("span",seen[k]?"got":"",(seen[k]?"✦ ":"○ ")+REPLIES[k].name))});
+  return en;
 }
 
 function word(n){
@@ -376,7 +423,7 @@ function word(n){
   w.opts.forEach(function(o){
     var b=el("button","choice",'<span class="tag t-'+o.k+'">'+tags[o.k]+'</span>'+o.label+'<small>'+o.note+'</small>');
     b.type="button";
-    b.onclick=function(){state.pick[n]=o; renderDraft(n); after(n,o)};
+    b.onclick=function(){state.pick[n]=o; snd.pen(); if(n===4) setTimeout(snd.bell,350); renderDraft(n); after(n,o)};
     c.appendChild(b);
   });
   s.appendChild(c);
@@ -397,6 +444,8 @@ function after(n,o){
 function tally(){var t={literal:0,bend:0,kept:0};state.pick.forEach(function(p){if(p)t[p.k]++});return t}
 function verdict(){
   var t=tally();
+  /* every kind of choice in the letter, none of them in charge: three hands */
+  if(t.literal>0&&t.bend>0&&t.kept>0&&Math.max(t.literal,t.bend,t.kept)<=3) return "mixed";
   var best=["kept","bend","literal"].sort(function(a,b){return t[b]-t[a]})[0];
   /* ties: the word she chose for leaving decides */
   var top=Object.keys(t).filter(function(k){return t[k]===t[best]});
@@ -409,7 +458,35 @@ function readThrough(){
   var s=el("div","scene");
   s.appendChild(paras([
    "I read it through out loud in my flat, once in each language. The Japanese takes nineteen seconds. My English takes longer.",
-   "I copy it out by hand on the airmail paper she left in the drawer with the rubber bands, because a printed letter to Margaret would be a kind of lie, and I post it from the box outside Shibuya station on a Tuesday. Then I wait three weeks, which is how long the post takes when you are waiting for it."
+   "I copy it out by hand on the last sheets of her airmail pad, which my mother posted to me with her glasses, because a printed letter to Margaret would be a kind of lie."
+  ],"memory"));
+  document.body.classList.add("copied");
+  var am=el("div","airmail"); am.setAttribute("aria-label","Your letter, copied out by hand");
+  am.appendChild(el("div","par","Par avion · By air mail"));
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  EN.forEach(function(line,li){
+    var t=line.replace(/\{(\d)\}/g,function(_,n){return state.pick[+n].en});
+    if(li===2||li===5) t=t.charAt(0).toUpperCase()+t.slice(1);
+    var p=el("p","ln"+(li===EN.length-1?" sig":""),t);
+    if(!reduce) p.style.animationDelay=(0.5+li*0.9)+"s";
+    am.appendChild(p);
+  });
+  s.appendChild(am);
+  if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+    var hb=el("button","next","hear her Japanese (nineteen seconds)"); hb.type="button"; hb.style.marginBottom="1em";
+    hb.onclick=function(){
+      try{
+        speechSynthesis.cancel();
+        var u=new SpeechSynthesisUtterance(JP.map(function(line,li){return line.replace(/\{(\d)\}/g,function(_,n){return JPWORD[+n]})}).join("\n"));
+        u.lang="ja-JP"; u.rate=.85;
+        var v=speechSynthesis.getVoices().filter(function(x){return /^ja/i.test(x.lang)})[0]; if(v) u.voice=v;
+        speechSynthesis.speak(u);
+      }catch(e){}
+    };
+    s.appendChild(hb);
+  }
+  s.appendChild(paras([
+   "Under her name I add nothing of mine. I post it from the box outside Shibuya station on a Tuesday. Then I wait three weeks, which is how long the post takes when you are waiting for it."
   ],"memory"));
   var b=el("button","next","Margaret's reply"); b.type="button"; b.onclick=reply;
   s.appendChild(b);
@@ -421,10 +498,18 @@ function reply(){
   var k=verdict(), r=REPLIES[k];
   var seen=load("wicc-endings",{}); seen[k]=1; save("wicc-endings",seen);
   var s=el("div","scene");
+  snd.thump();
   s.appendChild(el("p",null,"The envelope has a sheep on the stamp."));
-  var box=el("div","reply"); r.lines.forEach(function(l){box.appendChild(el("p",null,l))}); s.appendChild(box);
+  var box=el("div","reply");
+  /* her answers to your words go in the middle, so each letter keeps its own last line */
+  var at={literal:2,bend:2,kept:3,mixed:2}[k];
+  r.lines.forEach(function(l,i){
+    if(i===at){[0,3].forEach(function(n){box.appendChild(el("p",null,ECHO[n][state.pick[n].k]))})}
+    box.appendChild(el("p",null,l));
+  });
+  s.appendChild(box);
   s.appendChild(el("p",null,"At the bottom, in different ink, as if added at the door on her way to the post:"));
-  s.appendChild(el("div","reply",'<p>P.S. She ended with <i>ittekimasu</i>, didn’t she. Even if you didn’t write it that way, I know she did; she always did. She taught me what you say back. I’ve said it. Will you say it too?</p>'));
+  s.appendChild(el("div","reply",'<p>'+PS[state.pick[4].k]+'</p>'));
   var f=el("form",null); f.setAttribute("autocomplete","off");
   var lab=el("label",null,"What do you say back?<br>"); lab.style.color="var(--faint)";
   var inp=el("input"); inp.type="text"; inp.setAttribute("aria-label","What do you say back?"); inp.placeholder="(in any language)";
@@ -445,6 +530,7 @@ function ending(said){
   else if(right) first="<i>"+escapeHtml(said)+"</i>. I say it before I have finished reading the question.";
   else first="I say <i>"+escapeHtml(said)+"</i>. It's true, and it isn't the answer. In our house there was only ever one answer.";
   s.appendChild(paras([first],"memory"));
+  setTimeout(snd.bell,600);
   s.appendChild(el("div","final-word jp","いってらっしゃい"));
   s.appendChild(el("div","romaji","itterasshai"));
   s.appendChild(paras([
@@ -452,10 +538,7 @@ function ending(said){
    "Margaret said it in Cornwall. I said it in Tokyo. Between us, in two accents, neither of them hers, we held the door.",
    "I never did find an English word for it. I've stopped looking. Some words you don't carry. You stand where they were said, and say them back."
   ],"memory"));
-  var seen=load("wicc-endings",{});
-  var en=el("div","endings","Replies received: ");
-  Object.keys(REPLIES).forEach(function(k){en.appendChild(el("span",seen[k]?"got":"",(seen[k]?"✦ ":"○ ")+REPLIES[k].name))});
-  s.appendChild(en);
+  s.appendChild(endingsList("Replies received: "));
   var b=el("button","next","Translate it again"); b.type="button"; b.onclick=title; b.style.marginTop="1em";
   s.appendChild(b);
   stage.appendChild(s);
@@ -464,12 +547,68 @@ function escapeHtml(t){return t.replace(/[&<>"']/g,function(c){return {"&":"&amp
 
 document.getElementById("restartBtn").onclick=title;
 
+/* ---------- sound (optional; everything is synthesised, nothing is downloaded) ---------- */
+var snd=(function(){
+  var ac=null, on=false, windGain=null, windLevel=.05;
+  function ctx(){
+    if(ac) return ac;
+    var C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+    ac=new C();
+    /* wind: looping brown noise through a slow, wandering low-pass */
+    var len=ac.sampleRate*6, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0), last=0;
+    for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2}
+    var src=ac.createBufferSource(); src.buffer=buf; src.loop=true;
+    var lp=ac.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=420;
+    var lfo=ac.createOscillator(), lg=ac.createGain(); lfo.frequency.value=.07; lg.gain.value=160; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+    windGain=ac.createGain(); windGain.gain.value=0;
+    src.connect(lp); lp.connect(windGain); windGain.connect(ac.destination); src.start();
+    return ac;
+  }
+  function noiseBurst(dur,freq,q,vol){
+    var a=ctx(); if(!a||!on) return;
+    var n=Math.floor(a.sampleRate*dur), b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0);
+    for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+    var s=a.createBufferSource(); s.buffer=b;
+    var f=a.createBiquadFilter(); f.type="bandpass"; f.frequency.value=freq; f.Q.value=q;
+    var g=a.createGain(); g.gain.value=vol;
+    s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+  }
+  function setWind(level){windLevel=level; if(windGain&&ac) windGain.gain.setTargetAtTime(on?level:0,ac.currentTime,1.2)}
+  return {
+    toggle:function(){
+      var a=ctx(); if(!a) return false;
+      on=!on; if(a.state==="suspended") a.resume();
+      setWind(windLevel); return on;
+    },
+    wind:setWind,
+    /* pen on airmail paper */
+    pen:function(){noiseBurst(.09,3200,1.4,.35);setTimeout(function(){noiseBurst(.14,2600,1.1,.28)},110)},
+    /* an envelope set down on a table */
+    thump:function(){noiseBurst(.18,180,.8,.9)},
+    /* the bell over the shop door */
+    bell:function(){
+      var a=ctx(); if(!a||!on) return; var t=a.currentTime;
+      [[1318,.22],[2637,.08],[3634,.06],[5274,.03]].forEach(function(p,i){
+        var o=a.createOscillator(), g=a.createGain(); o.type="sine"; o.frequency.value=p[0];
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(p[1],t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+2.4-i*.4);
+        o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+2.5);
+        var o2=a.createOscillator(), g2=a.createGain(); o2.type="sine"; o2.frequency.value=p[0]*1.003;
+        g2.gain.setValueAtTime(0,t+.16); g2.gain.linearRampToValueAtTime(p[1]*.5,t+.165); g2.gain.exponentialRampToValueAtTime(.0001,t+2.2-i*.4);
+        o2.connect(g2); g2.connect(a.destination); o2.start(t+.16); o2.stop(t+2.4);
+      });
+    }
+  };
+})();
+document.getElementById("soundBtn").onclick=function(){
+  var v=snd.toggle(); this.textContent=v?"sound: on":"sound: off"; this.setAttribute("aria-pressed",v?"true":"false");
+};
+
 /* ---------- snow ---------- */
 var cv=document.getElementById("snow"), cx=cv.getContext("2d"), flakes=[], snowing=true, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function size(){cv.width=innerWidth;cv.height=innerHeight}
 size(); addEventListener("resize",size);
 for(var i=0;i<70;i++) flakes.push({x:Math.random(),y:Math.random(),r:Math.random()*2+.6,s:Math.random()*.0008+.0003,d:Math.random()*Math.PI*2});
-function snowOn(v){snowing=v}
+function snowOn(v){snowing=v; snd.wind(v?.05:.018)}
 function tick(){
   cx.clearRect(0,0,cv.width,cv.height);
   var a=snowing?.55:.12;
